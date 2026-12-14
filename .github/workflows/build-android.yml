@@ -17,31 +17,42 @@ jobs:
       image: barichello/godot-ci:4.3
     env:
       HOME: /root
+      ANDROID_HOME: /usr/lib/android-sdk
+      ANDROID_SDK_ROOT: /usr/lib/android-sdk
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           lfs: true
 
-      - name: Verify Android toolchain and Godot settings
+      - name: Install Android SDK platform and build tools
         run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+          mkdir -p /root/.android
+          touch /root/.android/repositories.cfg
+          if [ ! -f /root/debug.keystore ]; then
+            keytool -genkeypair -v -keystore /root/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
           test -d /root/.local/share/godot/export_templates/4.3.stable
           test -f /root/.config/godot/editor_settings-4.3.tres
-          grep -E 'export/android/(java_sdk_path|android_sdk_path|debug_keystore)' /root/.config/godot/editor_settings-4.3.tres
+          test -f /root/debug.keystore
           java -version
-          sdkmanager --list_installed | head -40
+          sdkmanager --list_installed | head -50
 
       - name: Import and validate project
         run: |
-          godot --headless --editor --path . --quit
+          godot --headless --editor --path . --quit --verbose
 
       - name: Export Android debug APK
         run: |
           mkdir -p build/android
-          godot --headless --path . --verbose --export-debug "Android Debug" build/android/WildSurvival-debug.apk
+          set -o pipefail
+          godot --headless --path . --verbose --export-debug "Android Debug" build/android/WildSurvival-debug.apk 2>&1 | tee build/android/export.log
           test -s build/android/WildSurvival-debug.apk
 
       - name: Upload APK artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: WILD-SURVIVAL-Android-APK
