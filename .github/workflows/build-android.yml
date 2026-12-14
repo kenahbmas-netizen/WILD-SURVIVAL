@@ -45,6 +45,7 @@ jobs:
           godot --headless --editor --path . --quit --verbose
 
       - name: Export Android debug APK
+        shell: bash
         run: |
           mkdir -p build/android
           set -o pipefail
