@@ -16,7 +16,6 @@ jobs:
     container:
       image: barichello/godot-ci:4.3
     env:
-      HOME: /root
       ANDROID_HOME: /usr/lib/android-sdk
       ANDROID_SDK_ROOT: /usr/lib/android-sdk
     steps:
@@ -26,19 +25,24 @@ jobs:
           lfs: true
 
       - name: Install Android SDK platform and build tools
+        shell: bash
         run: |
           yes | sdkmanager --licenses
           sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
-          mkdir -p /root/.android
-          touch /root/.android/repositories.cfg
+          mkdir -p /root/.android "$HOME/.android" "$HOME/.config/godot"
+          touch /root/.android/repositories.cfg "$HOME/.android/repositories.cfg"
           if [ ! -f /root/debug.keystore ]; then
             keytool -genkeypair -v -keystore /root/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
           test -d /root/.local/share/godot/export_templates/4.3.stable
           test -f /root/.config/godot/editor_settings-4.3.tres
           test -f /root/debug.keystore
+          cp /root/.config/godot/editor_settings-4.3.tres "$HOME/.config/godot/editor_settings-4.3.tres"
           java -version
           sdkmanager --list_installed | head -50
+          echo "Godot HOME: $HOME"
+          echo "Android SDK: $ANDROID_HOME"
+          grep -Ei 'android|java|keystore' "$HOME/.config/godot/editor_settings-4.3.tres" || true
 
       - name: Import and validate project
         run: |
