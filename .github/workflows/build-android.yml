@@ -27,7 +27,8 @@ jobs:
       - name: Install Android SDK platform and build tools
         shell: bash
         run: |
-          yes | sdkmanager --licenses
+          yes | sdkmanager --licenses || true
+          set -euo pipefail
           sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
           mkdir -p /root/.android "$HOME/.android" "$HOME/.config/godot"
           touch /root/.android/repositories.cfg "$HOME/.android/repositories.cfg"
@@ -39,7 +40,8 @@ jobs:
           test -f /root/debug.keystore
           cp /root/.config/godot/editor_settings-4.3.tres "$HOME/.config/godot/editor_settings-4.3.tres"
           java -version
-          sdkmanager --list_installed | head -50
+          sdkmanager --list_installed > /tmp/sdk-installed.txt
+          sed -n '1,50p' /tmp/sdk-installed.txt
           echo "Godot HOME: $HOME"
           echo "Android SDK: $ANDROID_HOME"
           grep -Ei 'android|java|keystore' "$HOME/.config/godot/editor_settings-4.3.tres" || true
