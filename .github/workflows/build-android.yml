@@ -30,7 +30,7 @@ jobs:
           yes | sdkmanager --licenses || true
           set -euo pipefail
           sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
-          mkdir -p /root/.android "$HOME/.android" "$HOME/.config/godot"
+          mkdir -p /root/.android "$HOME/.android" "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates"
           touch /root/.android/repositories.cfg "$HOME/.android/repositories.cfg"
           if [ ! -f /root/debug.keystore ]; then
             keytool -genkeypair -v -keystore /root/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
@@ -38,7 +38,10 @@ jobs:
           test -d /root/.local/share/godot/export_templates/4.3.stable
           test -f /root/.config/godot/editor_settings-4.3.tres
           test -f /root/debug.keystore
+          cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
           cp /root/.config/godot/editor_settings-4.3.tres "$HOME/.config/godot/editor_settings-4.3.tres"
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk"
           java -version
           sdkmanager --list_installed > /tmp/sdk-installed.txt
           sed -n '1,50p' /tmp/sdk-installed.txt
