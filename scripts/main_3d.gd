@@ -29,6 +29,7 @@ func _ready() -> void:
 	_build_player()
 	_build_camera()
 	_build_hud()
+	_spawn_wildlife()
 	_show_message("Kamu adalah singa. Jelajahi alam liar dan bertahan hidup.")
 
 func _process(delta: float) -> void:
@@ -363,3 +364,21 @@ func _near_water() -> bool:
 func _show_message(value: String) -> void:
 	if is_instance_valid(message_label):
 		message_label.text = value
+
+func _spawn_wildlife() -> void:
+	var WildlifeAnimalScript = preload("res://scripts/wildlife_animal.gd")
+	var wildlife_data := [
+		["RUSA", Color(0.48, 0.34, 0.20)],
+		["RUSA", Color(0.55, 0.40, 0.24)],
+		["ZEBRA", Color(0.78, 0.76, 0.68)],
+		["RUSA", Color(0.43, 0.29, 0.17)],
+		["ZEBRA", Color(0.72, 0.70, 0.64)],
+		["RUSA", Color(0.50, 0.36, 0.22)]
+	]
+	for i in range(wildlife_data.size()):
+		var creature = WildlifeAnimalScript.new()
+		creature.configure(wildlife_data[i][0], wildlife_data[i][1], player)
+		var angle := TAU * float(i) / float(wildlife_data.size())
+		var radius := 13.0 + float(i % 3) * 4.0
+		creature.position = Vector3(cos(angle) * radius, 0.1, sin(angle) * radius + 8.0)
+		add_child(creature)
