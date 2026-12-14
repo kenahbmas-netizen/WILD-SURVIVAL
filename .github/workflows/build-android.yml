@@ -40,8 +40,15 @@ jobs:
           test -f /root/debug.keystore
           cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
           cp /root/.config/godot/editor_settings-4.3.tres "$HOME/.config/godot/editor_settings-4.3.tres"
+          if ! grep -q '^export/android/android_sdk_path' "$HOME/.config/godot/editor_settings-4.3.tres"; then
+            printf '\nexport/android/android_sdk_path = "%s"\n' "$ANDROID_HOME" >> "$HOME/.config/godot/editor_settings-4.3.tres"
+          else
+            sed -i "s|^export/android/android_sdk_path = .*|export/android/android_sdk_path = \"$ANDROID_HOME\"|" "$HOME/.config/godot/editor_settings-4.3.tres"
+          fi
           test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
           test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk"
+          test -d "$ANDROID_HOME/platforms/android-34"
+          test -d "$ANDROID_HOME/build-tools/34.0.0"
           java -version
           sdkmanager --list_installed > /tmp/sdk-installed.txt
           sed -n '1,50p' /tmp/sdk-installed.txt
